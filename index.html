@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Solar Simple</title>
+<style>
+  body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+  }
+  canvas{display:block;}
+</style>
+</head>
+<body>
+
+<canvas id="space"></canvas>
+
+<script>
+  
+const canvas = document.getElementById("space");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+/* ====== ESTRELLAS DE FONDO ====== */
+let stars = [];
+const STAR_COUNT = 600;
+
+class Star {
+  constructor(){
+    this.reset();
+  }
+
+  reset(){
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.z = Math.random() * canvas.width; // profundidad
+    this.size = Math.random() * 1.5 + 0.2;
+    this.speed = Math.random() * 0.6 + 0.2;
+    this.alpha = Math.random();
+  }
+
+  update(){
+    this.z -= this.speed;
+
+    if(this.z <= 0){
+      this.reset();
+      this.z = canvas.width;
+    }
+  }
+
+  draw(){
+    const sx = (this.x - canvas.width / 2) * (canvas.width / this.z) + canvas.width / 2;
+    const sy = (this.y - canvas.height / 2) * (canvas.width / this.z) + canvas.height / 2;
+
+    if(sx < 0 || sx > canvas.width || sy < 0 || sy > canvas.height) return;
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for(let i = 0; i < STAR_COUNT; i++){
+  stars.push(new Star());
+}
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+
+let time = 0;
+
+const planets = [
+  // Mercurio
+  { name:"Mercurio", r: 70,  size: 3,  speed: 0.03,  angle: 0, delay: 0,   color:"#b1b1b1" },
+
+  // Venus
+  { name:"Venus", r: 95,  size: 5,  speed: 0.022, angle: 0, delay: 120, color:"#e6c28b" },
+
+  // Tierra
+  { name:"Tierra", r: 120, size: 5,  speed: 0.02,  angle: 0, delay: 240, color:"#4fa3ff" },
+
+  // Marte
+  { name:"Marte", r: 145, size: 4,  speed: 0.018, angle: 0, delay: 360, color:"#c1440e" },
+
+  // Júpiter
+  { name:"Jupiter", r: 185, size: 10, speed: 0.012, angle: 0, delay: 480, color:"#d9b38c" },
+
+  // Saturno
+  { name:"Saturno", r: 230, size: 9, speed: 0.01, angle: 0, delay: 600, color:"#e5c07b", ring:true }
+,
+
+  // Urano
+  { name:"Urano", r: 270, size: 7,  speed: 0.008, angle: 0, delay: 720, color:"#7fdbda" },
+
+  // Neptuno
+  { name:"Neptuno", r: 310, size: 7,  speed: 0.007, angle: 0, delay: 840, color:"#4169e1" },
+
+  // Plutón (extra)
+  { name:"Pluton", r: 350, size: 3,  speed: 0.005, angle: 0, delay: 960, color:"#cccccc" }
+];
+
+/* SOL */
+function drawSun(){
+  const grad = ctx.createRadialGradient(cx,cy,10,cx,cy,60);
+  grad.addColorStop(0,"#fff5cc");
+  grad.addColorStop(0.4,"#ffcc33");
+  grad.addColorStop(1,"rgba(255,140,0,0)");
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,50,0,Math.PI*2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+}
+
+/* ORBITA */
+function drawOrbit(r){
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,r,r*0.5,0,0,Math.PI*2);
+  ctx.strokeStyle="rgba(255,255,255,0.15)";
+  ctx.stroke();
+}
+
+/* ANIMACIÓN */
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(star=>{
+  star.update();
+  star.draw();
+});
+
+  drawSun();
+  time++;
+
+  planets.forEach(p=>{
+    drawOrbit(p.r);
+
+    if(time > p.delay){
+      p.angle += p.speed;
+    }
+
+    const x = cx + Math.cos(p.angle) * p.r;
+    const y = cy + Math.sin(p.angle) * (p.r * 0.5);
+
+    ctx.beginPath();
+    ctx.arc(x,y,p.size,0,Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    if(p.ring){
+  ctx.beginPath();
+  ctx.ellipse(
+    x, y,
+    p.size * 2.5,
+    p.size,
+    0.6,
+    0, Math.PI * 2
+  );
+  ctx.strokeStyle = "rgba(255,255,255,0.5)";
+  ctx.stroke();
+}
+
+  });
+
+  requestAnimationFrame(animate);
+  
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
